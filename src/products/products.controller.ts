@@ -5,9 +5,10 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 
+
 @Controller('products')
 export class ProductsController {
-  constructor(private readonly productsService: ProductsService) { }
+  constructor(private readonly productsService: ProductsService) {}
 
   // @Post()
   @MessagePattern({ cmd: 'create_product' })
@@ -15,27 +16,38 @@ export class ProductsController {
     return this.productsService.create(createProductDto);
   }
 
-  //@Get()
+  // @Get()
   @MessagePattern({ cmd: 'find_all_product' })
   findAll(@Payload() paginationDto: PaginationDto) {
     return this.productsService.findAll(paginationDto);
   }
 
-  //@Get(':id')
+  // @Get(':id')
   @MessagePattern({ cmd: 'find_one_product' })
   findOne(@Payload('id', ParseIntPipe) id: number) {
-    return this.productsService.findOne(+id);
+    // { id: 1
+    return this.productsService.findOne(id);
   }
 
-  //@Patch(':id')
+  // @Patch(':id')
   @MessagePattern({ cmd: 'update_one_product' })
-  update(@Payload() updateProductDto: UpdateProductDto) {
-    return this.productsService.update(id, updateProductDto);
+  update(
+    // @Param('id', ParseIntPipe) id: number,
+    // @Body() updateProductDto: UpdateProductDto,
+    @Payload() updateProductDto: UpdateProductDto,
+  ) {
+    return this.productsService.update(updateProductDto.id, updateProductDto);
   }
 
- // @Delete(':id')
+  // @Delete(':id')
   @MessagePattern({ cmd: 'delete_one_product' })
   remove(@Payload('id', ParseIntPipe) id: number) {
     return this.productsService.remove(id);
   }
+
+  @MessagePattern({ cmd: 'validate_products' })
+  validateProduct( @Payload() ids: number[] ) {
+    return this.productsService.validateProducts(ids);
+  }
+
 }
